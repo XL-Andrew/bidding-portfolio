@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投标智能体 · 项目工作台</title>
+<style>
+:root{
+  --ink:#0e1a26; --ink2:#33414f; --muted:#6b7a8c; --faint:#9aa7b6;
+  --line:#e3e8ee; --line2:#eef2f6; --bg:#f1f4f8; --card:#fff;
+  --brand:#23527c; --brand-soft:#e8f0f8; --accent:#b8722a; --accent-soft:#fbf1e6;
+  --ok:#1c7c4a; --ok-soft:#e8f5ee; --warn:#a8641a; --warn-soft:#fdf3e4;
+  --bad:#b02a2a; --bad-soft:#fdecec; --radius:10px; --shadow:0 6px 20px rgba(14,26,38,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--bg);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#c6d0dc;border-radius:8px}
+.shell{display:flex;flex-direction:column;height:100vh}
+.topbar{height:50px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;background:#0b1622;color:#b9c7d6}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:#fff;font-size:13px;white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#2f6ea8,#b8722a);display:flex;align-items:center;justify-content:center;font-size:12px}
+.tenant{display:flex;gap:6px;background:rgba(255,255,255,.07);padding:3px;border-radius:8px}
+.tenant button{padding:4px 12px;border-radius:6px;font-size:12px;color:#93a5b8;white-space:nowrap}
+.tenant button.active{background:#fff;color:#0b1622;font-weight:700}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;color:#7f92a6}
+.tag-net{background:rgba(28,124,74,.18);border:1px solid rgba(28,124,74,.35);color:#7fd6a5;border-radius:99px;padding:2px 9px}
+.body{flex:1;display:flex;min-height:0}
+.sidebar{width:188px;flex:none;background:#0e1a26;color:#a9b8c8;display:flex;flex-direction:column;padding:10px 8px;gap:1px;overflow-y:auto}
+.side-title{font-size:10px;letter-spacing:.08em;color:#5d6f82;padding:8px 8px 4px}
+.snav{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;font-size:12.5px;color:#b3c1d1;cursor:pointer}
+.snav:hover{background:rgba(255,255,255,.06);color:#fff}
+.snav.active{background:linear-gradient(90deg,rgba(47,110,168,.35),rgba(184,114,42,.12));color:#fff;font-weight:600}
+.snav .ic{width:14px;text-align:center;font-size:11px;opacity:.8}
+.side-foot{margin-top:auto;padding:10px 8px;font-size:10.5px;color:#5d6f82;border-top:1px solid rgba(255,255,255,.07);line-height:1.7}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.crumb{height:36px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:600}
+.stage{flex:1;overflow:auto;padding:14px 16px 36px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.grid{display:grid;gap:10px}
+.c4{grid-template-columns:repeat(4,1fr)}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c2{grid-template-columns:1fr 1fr}
+.h2{font-size:14px;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.h2 .sub{font-size:11px;font-weight:400;color:var(--muted)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.kpi .l{font-size:10.5px;color:var(--muted)}
+.kpi .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:10px;font-weight:600;color:var(--muted);margin-left:3px}
+.tb{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:11.5px}
+.tb th{background:#f4f7fa;color:var(--ink2);text-align:left;padding:7px 9px;font-weight:600;border-bottom:1px solid var(--line);font-size:10.5px;white-space:nowrap}
+.tb td{padding:7px 9px;border-bottom:1px solid #f1f4f8;color:var(--ink2);vertical-align:top}
+.tb tr:last-child td{border-bottom:none}
+.tb tr.hoverable:hover td{background:#f6f9fd;cursor:pointer}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10px;background:var(--line2);color:var(--ink2);white-space:nowrap}
+.tag.b{background:var(--brand-soft);color:#1d466b}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.bar{height:5px;border-radius:99px;background:#ebeff4;overflow:hidden;min-width:64px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f6ea8,#4f9bd0)}
+.bar.amber i{background:linear-gradient(90deg,#c98a3c,#e0ae6a)}
+.btn{border-radius:7px;padding:5px 12px;font-size:11.5px;font-weight:600;border:1px solid transparent}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:var(--line);background:#fff;color:var(--ink2)}
+.btn.sm{padding:3px 9px;font-size:11px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:9px}
+.fin{border:1px solid #ced8e3;border-radius:7px;padding:6px 9px;font-size:11.5px;background:#fff;outline:none;min-height:30px}
+.fin:focus{border-color:#7fa8cf;box-shadow:0 0 0 3px rgba(47,110,168,.1)}
+label.fl{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.field{margin-bottom:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:#e9eef4;border-radius:8px;padding:2px;gap:2px}
+.seg button{flex:1;padding:5px 10px;border-radius:6px;font-size:11.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.doc{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px 20px}
+.doc h3{font-size:14px;margin:12px 0 6px}
+.doc h4{font-size:12.5px;margin:10px 0 4px;color:var(--ink2)}
+.doc p{font-size:12px;color:var(--ink2);line-height:1.9}
+.doc ol,.doc ul{margin:4px 0 4px 18px;font-size:12px;color:var(--ink2);line-height:1.9}
+.tree{font-size:12px;user-select:none}
+.tnode{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer}
+.tnode:hover{background:#eef4fa}
+.tnode .ar{font-size:9px;color:#9aa7b6;width:9px;transition:transform .12s}
+.tnode.open .ar{transform:rotate(90deg)}
+.tnode .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkids{margin-left:14px;border-left:1px dashed #dde4ec;padding-left:5px;display:none}
+.tkids.open{display:block}
+.node{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.node .nt{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.node .meta{font-size:10.5px;color:var(--muted);margin-top:3px}
+.quote{border-left:3px solid #b9cde0;background:#f6f9fc;padding:8px 10px;border-radius:0 6px 6px 0;font-size:11.5px;color:var(--ink2);margin:8px 0;line-height:1.8}
+.quote .src{display:block;color:var(--faint);font-size:10px;margin-top:4px}
+.hl{background:#fff3cd;padding:0 2px;border-radius:3px}
+.miss{background:#fde2e2;box-shadow:inset 0 -2px 0 #e08585}
+.chatlist{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}
+.res{border-bottom:1px dashed var(--line2);padding:9px 2px}
+.res:last-child{border-bottom:none}
+.res .rt{font-size:11.5px;color:var(--ink);line-height:1.75}
+.res .rm{font-size:10px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.res .rm b{font-weight:600;color:#2f6ea8}
+.side-panel{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 12px}
+.side-panel .hd{font-size:11.5px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
+.judge{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.judge:last-child{border-bottom:none}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:11px;margin:6px 0}
+.bar-row .nm{width:64px;color:var(--ink2)}
+.bar-row .bar{flex:1}
+.bar-row .pct{width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:10.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#0e1a26;color:#fff;font-size:12px;padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:all .22s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:980px){
+  body{overflow:auto}
+  .shell{height:auto;min-height:100vh}
+  .body{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;padding:8px}
+  .side-title,.side-foot{display:none}
+  .snav{padding:6px 9px}
+  .stage{padding:10px}
+  .c4,.c3,.c2,.form-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand"><span class="mark">标</span>投标智能体 · 内网部署</div>
+    <div class="tenant" id="tenantTabs">
+      <button class="active" data-tenant="无人机反制">无人机反制</button>
+      <button data-tenant="电子对抗">电子对抗</button>
+    </div>
+    <div class="top-right">
+      <span class="tag-net">内网 · 数据不出域</span>
+      <span>售前 · 张工</span>
+    </div>
+  </div>
+  <div class="body">
+    <aside class="sidebar">
+      <div class="side-title">投标流程</div>
+      <div id="navList"></div>
+      <div class="side-foot">Qwen2.5-72B INT8 · 双卡 128GB<br>BGE-M3 混合检索 · 本地推理</div>
+    </aside>
+    <main class="main">
+      <div class="crumb" id="crumb"></div>
+      <div class="stage" id="stage">
+<!--SCREENS-->
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* app */
+</script>
+</body>
+</html>
+        <!-- ================= 1 项目工作台 ================= -->
+        <section class="screen" id="s-work" data-title="项目工作台">
+          <div class="grid c4">
+            <div class="kpi"><div class="l">进行中项目</div><div class="v">3</div></div>
+            <div class="kpi"><div class="l">待确认骨架</div><div class="v">2</div></div>
+            <div class="kpi"><div class="l">本月骨架交付</div><div class="v">2 <small>份</small></div></div>
+            <div class="kpi"><div class="l">硬性条款召回率</div><div class="v">96<small>%（25 条评测集）</small></div></div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 300px;align-items:start;margin-top:12px">
+            <div>
+              <div class="h2">试点项目 <span class="sub">无人机反制类 · 首批试点</span></div>
+              <table class="tb" id="projTable">
+                <tr><th>项目名称</th><th>招标编号</th><th>招标单位</th><th>递交截止</th><th>阶段</th><th>进度</th><th>负责人</th><th></th></tr>
+                <tr class="hoverable" data-goto="s-policy">
+                  <td>低空慢速小目标探测与反制系统</td><td>2025-JD-0731</td><td>某军工集团采购中心</td><td>09-15</td>
+                  <td><span class="tag b">政策解读</span></td><td><div class="bar"><i style="width:35%"></i></div></td><td>张工</td><td><span class="tag">继续</span></td>
+                </tr>
+                <tr class="hoverable" data-goto="s-outline">
+                  <td>固定站式无人机反制设备采购</td><td>2025-JD-0652</td><td>某部装备保障部</td><td>09-08</td>
+                  <td><span class="tag acc">骨架确认</span></td><td><div class="bar amber"><i style="width:72%"></i></div></td><td>李工</td><td><span class="tag">继续</span></td>
+                </tr>
+                <tr class="hoverable" data-goto="s-proposal">
+                  <td>便携式干扰设备配套采购</td><td>2025-JD-0688</td><td>某研究所</td><td>09-02</td>
+                  <td><span class="tag b">投标建议书</span></td><td><div class="bar"><i style="width:55%"></i></div></td><td>王工</td><td><span class="tag">继续</span></td>
+                </tr>
+                <tr>
+                  <td>机场净空区反制系统升级</td><td>2025-JD-0590</td><td>某机场集团</td><td>08-20</td>
+                  <td><span class="tag ok">人工填充</span></td><td><div class="bar"><i style="width:88%"></i></div></td><td>张工</td><td><span class="tag">查看</span></td>
+                </tr>
+                <tr>
+                  <td>车载式反制平台技术响应</td><td>2025-JD-0531</td><td>某装备部</td><td>08-11</td>
+                  <td><span class="tag ok">已递交</span></td><td><div class="bar"><i style="width:100%"></i></div></td><td>李工</td><td><span class="tag">查看</span></td>
+                </tr>
+              </table>
+            </div>
+
+            <div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">待确认骨架 <span class="tag acc">2</span></div>
+                <div class="judge"><span>固定站式 · 第 2 轮</span><span style="margin-left:auto"><span class="tag warn">待确认</span></span></div>
+                <div class="judge"><span>便携式 · 第 1 轮</span><span style="margin-left:auto"><span class="tag warn">待确认</span></span></div>
+                <div style="margin-top:8px"><button class="btn primary sm" data-goto="s-outline">进入骨架确认</button></div>
+              </div>
+              <div class="side-panel">
+                <div class="hd">硬性条款缺口</div>
+                <div class="judge"><span>武器装备科研生产许可证</span><span style="margin-left:auto"><span class="tag bad">缺扫描件</span></span></div>
+                <div class="judge"><span>3 年内 2 个同类业绩</span><span style="margin-left:auto"><span class="tag warn">仅 1 个</span></span></div>
+                <div class="judge"><span>保密资格等级</span><span style="margin-left:auto"><span class="tag ok">满足</span></span></div>
+                <div style="margin-top:8px"><button class="btn ghost sm" data-goto="s-retrieval">查看引用溯源</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 2 招标文件政策解读 ================= -->
+        <section class="screen" id="s-policy" data-title="招标文件政策解读">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <div style="font-size:14px;font-weight:800">低空慢速小目标探测与反制系统 · 招标文件</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px">2025-JD-0731 · 招标文件.pdf · 86 页 · 解析完成 · 抽取硬性条款 25 条 / 评分项 12 项</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="tag ok">解析完成</span>
+              <button class="btn ghost sm">重新解析</button>
+              <button class="btn primary sm" data-goto="s-proposal">生成投标建议书</button>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 330px;align-items:start;margin-top:10px">
+            <div>
+              <div class="h2">硬性条款 <span class="sub">共 25 条 · 已响应 24 条 · 待处理 1 条</span></div>
+              <table class="tb">
+                <tr><th>条款要点</th><th>类型</th><th>响应要求</th><th>来源</th><th>置信度</th><th>状态</th></tr>
+                <tr><td>具备武器装备科研生产许可证（一类）</td><td><span class="tag b">资质</span></td><td>提供证书扫描件</td><td>P12 §3.2</td><td>0.98</td><td><span class="tag bad">待补充</span></td></tr>
+                <tr><td>近 3 年不少于 2 个同类项目业绩</td><td><span class="tag b">业绩</span></td><td>合同 + 验收证明</td><td>P13 §3.4</td><td>0.96</td><td><span class="tag warn">1 个</span></td></tr>
+                <tr><td>保密资格三级及以上</td><td><span class="tag b">资质</span></td><td>证书有效期覆盖投标期</td><td>P12 §3.3</td><td>0.97</td><td><span class="tag ok">满足</span></td></tr>
+                <tr><td>探测距离 ≥ 3km（对 0.01㎡ 目标）</td><td><span class="tag acc">参数</span></td><td>第三方检测报告</td><td>P28 §5.1</td><td>0.94</td><td><span class="tag ok">满足</span></td></tr>
+                <tr><td>干扰频段覆盖 400MHz–6GHz</td><td><span class="tag acc">参数</span></td><td>频段实测截图</td><td>P29 §5.2</td><td>0.95</td><td><span class="tag ok">满足</span></td></tr>
+                <tr><td>投标文件须胶装并逐页盖章</td><td><span class="tag">格式</span></td><td>按格式要求编制</td><td>P8 §2.6</td><td>0.99</td><td><span class="tag ok">已确认</span></td></tr>
+                <tr><td>合同签订后 90 日内交付</td><td><span class="tag">商务</span></td><td>承诺函</td><td>P15 §4.1</td><td>0.93</td><td><span class="tag ok">满足</span></td></tr>
+              </table>
+              <div style="font-size:10.5px;color:var(--faint);margin-top:6px">仅展示前 7 条，共 25 条 · 按条款类型与置信度排序</div>
+            </div>
+
+            <div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">评分办法 <span class="tag">12 项 / 100 分</span></div>
+                <table class="tb" style="border:none">
+                  <tr><th>评分项</th><th>分值</th></tr>
+                  <tr><td>技术方案先进性</td><td>25</td></tr>
+                  <tr><td>关键技术指标</td><td>20</td></tr>
+                  <tr><td>同类项目业绩</td><td>15</td></tr>
+                  <tr><td>售后服务方案</td><td>12</td></tr>
+                  <tr><td>交付周期</td><td>10</td></tr>
+                  <tr><td>价格</td><td>18</td></tr>
+                </table>
+              </div>
+              <div class="side-panel">
+                <div class="hd">解读结论</div>
+                <div style="font-size:11.5px;color:var(--ink2);line-height:1.9">
+                  · 主体为技术分导向，技术方案 + 关键技术指标合计 45 分<br>
+                  · 硬性条款 25 条中 2 条存在缺口（许可证、业绩数量）<br>
+                  · 交付周期 90 日为限，需在方案中给出产能与排产说明<br>
+                  · 建议以「探测 + 反制一体化 + 机场实景数据」为主线
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 3 投标输入表单 ================= -->
+        <section class="screen" id="s-form" data-title="投标信息录入">
+          <div class="grid" style="grid-template-columns:1fr 320px;align-items:start">
+            <div>
+              <div class="card">
+                <div class="h2" style="margin-top:0">产品参数 <span class="sub">必填，用于匹配技术响应要求</span></div>
+                <div class="form-grid">
+                  <div class="field"><label class="fl">探测距离（km，0.01㎡ 目标）</label><input class="fin" id="f-dist" value="3.5"></div>
+                  <div class="field"><label class="fl">覆盖高度（m）</label><input class="fin" value="0 – 1500"></div>
+                  <div class="field"><label class="fl">干扰频段（MHz）</label><input class="fin" id="f-band" value="400 – 6000"></div>
+                  <div class="field"><label class="fl">响应时间（s）</label><input class="fin" value="≤ 1.5"></div>
+                  <div class="field"><label class="fl">连续工作时长（h）</label><input class="fin" value="24（外接电源）"></div>
+                  <div class="field"><label class="fl">工作温度（°C）</label><input class="fin" value="-30 ~ +55"></div>
+                </div>
+                <div class="h2" style="margin-top:6px">数量规模</div>
+                <div class="form-grid">
+                  <div class="field"><label class="fl">设备套数</label><input class="fin" value="6"></div>
+                  <div class="field"><label class="fl">交付周期（日）</label><input class="fin" value="90"></div>
+                  <div class="field"><label class="fl">部署场景</label><select class="fin"><option>固定站 + 便携</option><option>仅固定站</option><option>仅便携</option></select></div>
+                  <div class="field"><label class="fl">质保期（年）</label><input class="fin" value="3"></div>
+                </div>
+                <div class="h2" style="margin-top:6px">资质门槛</div>
+                <div class="form-grid">
+                  <div class="field"><label class="fl">武器装备科研生产许可</label><select class="fin"><option>一类（有）</option><option>二类</option><option>无</option></select></div>
+                  <div class="field"><label class="fl">保密资格等级</label><select class="fin"><option>三级（有效）</option><option>二级</option><option>未取得</option></select></div>
+                  <div class="field"><label class="fl">同类项目业绩（个）</label><input class="fin" value="2"></div>
+                  <div class="field"><label class="fl">ISO9001 / GJB9001</label><select class="fin"><option>GJB9001C 有效</option><option>ISO9001 有效</option><option>无</option></select></div>
+                </div>
+                <div class="h2" style="margin-top:6px">报价结构</div>
+                <div class="form-grid">
+                  <div class="field"><label class="fl">投标总价（万元）</label><input class="fin" value="2860"></div>
+                  <div class="field"><label class="fl">分项口径</label><select class="fin"><option>设备 + 实施 + 质保（三段）</option><option>单一口径</option></select></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">参数校验 <span class="tag">对照招标要求</span></div>
+                <div class="judge"><span>探测距离 ≥ 3km</span><span style="margin-left:auto"><span class="tag ok">满足</span></span></div>
+                <div class="judge"><span>干扰频段覆盖 400MHz–6GHz</span><span style="margin-left:auto"><span class="tag ok">满足</span></span></div>
+                <div class="judge"><span>响应时间 ≤ 2s</span><span style="margin-left:auto"><span class="tag ok">满足</span></span></div>
+                <div class="judge"><span>交付 ≤ 90 日</span><span style="margin-left:auto"><span class="tag ok">满足</span></span></div>
+                <div class="judge"><span>业绩 ≥ 2 个</span><span style="margin-left:auto"><span class="tag ok">满足</span></span></div>
+                <div class="judge"><span>许可证扫描件</span><span style="margin-left:auto"><span class="tag bad">缺失</span></span></div>
+              </div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">附件</div>
+                <div class="judge"><span>许可证扫描件.pdf</span><span style="margin-left:auto"><span class="tag bad">未上传</span></span></div>
+                <div class="judge"><span>GJB9001C 证书.pdf</span><span style="margin-left:auto"><span class="tag ok">已上传</span></span></div>
+                <div class="judge"><span>同类业绩合同 ×2.pdf</span><span style="margin-left:auto"><span class="tag ok">已上传</span></span></div>
+                <div style="margin-top:8px"><button class="btn ghost sm">上传附件</button></div>
+              </div>
+              <button class="btn primary" style="width:100%" data-goto="s-proposal">保存并生成投标建议书</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4 知识库分层 ================= -->
+        <section class="screen" id="s-kb" data-title="知识库分层">
+          <div class="toolbar">
+            <div class="seg" id="kbSeg">
+              <button class="on" data-kb="catalog">目录库</button>
+              <button data-kb="chapter">章节库</button>
+              <button data-kb="table">表格库</button>
+              <button data-kb="qual">资质库</button>
+            </div>
+            <input class="fin" placeholder="搜索条目 / 来源标书" style="width:200px">
+            <select class="fin" style="width:120px"><option>全部项目类型</option><option>无人机反制</option><option>电子对抗</option></select>
+            <select class="fin" style="width:110px"><option>全部时效</option><option>有效</option><option>已隔离</option></select>
+            <span style="margin-left:auto;font-size:11px;color:var(--muted)" id="kbCount"></span>
+          </div>
+
+          <div data-kbpanel="catalog" style="margin-top:10px">
+            <table class="tb">
+              <tr><th>目录模板</th><th>来源标书</th><th>项目类型</th><th>节点数</th><th>更新时间</th><th>时效</th><th>权限</th><th></th></tr>
+              <tr><td>固定站反制系统 · 技术标目录</td><td>2024-JD-0128 中标标书</td><td>无人机反制</td><td>42</td><td>2024-11-02</td><td><span class="tag ok">有效</span></td><td>技术 / 商务</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>便携式干扰设备 · 技术标目录</td><td>2024-JD-0217 中标标书</td><td>无人机反制</td><td>38</td><td>2024-12-15</td><td><span class="tag ok">有效</span></td><td>技术</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>机场净空反制 · 商务标目录</td><td>2023-JD-0906 投标文件</td><td>无人机反制</td><td>26</td><td>2023-09-20</td><td><span class="tag ok">有效</span></td><td>商务</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>电子对抗训练系统 · 技术标目录</td><td>2022-JD-0455 投标文件</td><td>电子对抗</td><td>51</td><td>2022-06-11</td><td><span class="tag warn">已隔离</span></td><td>技术</td><td><button class="btn ghost sm">恢复</button></td></tr>
+            </table>
+          </div>
+
+          <div data-kbpanel="chapter" style="margin-top:10px;display:none">
+            <table class="tb">
+              <tr><th>章节片段</th><th>来源标书</th><th>所属章节</th><th>字数</th><th>向量化</th><th>时效</th><th>权限</th><th></th></tr>
+              <tr><td>探测分系统技术方案（雷达 + 光电复合）</td><td>2024-JD-0128</td><td>技术方案 / 3.2 探测分系统</td><td>1,840</td><td><span class="tag ok">已向量化</span></td><td><span class="tag ok">有效</span></td><td>技术</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>干扰分系统频段覆盖与功率分配说明</td><td>2024-JD-0128</td><td>技术方案 / 3.3 干扰分系统</td><td>1,260</td><td><span class="tag ok">已向量化</span></td><td><span class="tag ok">有效</span></td><td>技术</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>售后服务与备件保障方案</td><td>2024-JD-0217</td><td>服务方案 / 5.1 售后</td><td>980</td><td><span class="tag ok">已向量化</span></td><td><span class="tag ok">有效</span></td><td>商务</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>训练系统空情想定库说明</td><td>2022-JD-0455</td><td>技术方案 / 4.4 想定库</td><td>1,120</td><td><span class="tag ok">已向量化</span></td><td><span class="tag warn">已隔离</span></td><td>技术</td><td><button class="btn ghost sm">恢复</button></td></tr>
+            </table>
+          </div>
+
+          <div data-kbpanel="table" style="margin-top:10px;display:none">
+            <table class="tb">
+              <tr><th>表格</th><th>字段</th><th>来源标书</th><th>行数</th><th>时效</th><th>权限</th><th></th></tr>
+              <tr><td>分项报价表</td><td>设备 / 实施 / 质保 / 税率 / 合计</td><td>2024-JD-0128</td><td>18</td><td><span class="tag ok">有效</span></td><td>商务</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>关键技术参数表</td><td>指标 / 要求值 / 响应值 / 依据页码</td><td>2024-JD-0128</td><td>26</td><td><span class="tag ok">有效</span></td><td>技术</td><td><button class="btn ghost sm">引用</button></td></tr>
+              <tr><td>人员与工期计划表</td><td>角色 / 人数 / 工时 / 里程碑</td><td>2024-JD-0217</td><td>12</td><td><span class="tag ok">有效</span></td><td>商务</td><td><button class="btn ghost sm">引用</button></td></tr>
+            </table>
+          </div>
+
+          <div data-kbpanel="qual" style="margin-top:10px;display:none">
+            <table class="tb">
+              <tr><th>资质名称</th><th>编号</th><th>等级</th><th>有效期至</th><th>状态</th><th>关联项目</th><th></th></tr>
+              <tr><td>武器装备科研生产许可证</td><td>WQ-2021-0731</td><td>一类</td><td>2026-06-30</td><td><span class="tag bad">扫描件缺失</span></td><td>3 个项目</td><td><button class="btn ghost sm">上传</button></td></tr>
+              <tr><td>二级保密资格证</td><td>BM-2023-1188</td><td>三级</td><td>2025-12-31</td><td><span class="tag ok">有效</span></td><td>5 个项目</td><td><button class="btn ghost sm">查看</button></td></tr>
+              <tr><td>GJB9001C 质量体系认证</td><td>GJB-2022-0456</td><td>—</td><td>2026-03-31</td><td><span class="tag ok">有效</span></td><td>全部项目</td><td><button class="btn ghost sm">查看</button></td></tr>
+              <tr><td>软件著作权（反制指挥软件）</td><td>RZ-2023-0912</td><td>—</td><td>长期</td><td><span class="tag ok">有效</span></td><td>4 个项目</td><td><button class="btn ghost sm">查看</button></td></tr>
+              <tr><td>装备承制单位名录证明</td><td>—</td><td>—</td><td>2024-10-31</td><td><span class="tag warn">已隔离</span></td><td>—</td><td><button class="btn ghost sm">恢复</button></td></tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================= 5 检索与引用溯源 ================= -->
+        <section class="screen" id="s-retrieval" data-title="检索与引用溯源">
+          <div class="toolbar">
+            <input class="fin" id="searchQ" value="干扰频段覆盖 400MHz-6GHz 的响应依据" style="width:320px">
+            <select class="fin" style="width:150px"><option>精确 + 语义混合</option><option>仅语义</option><option>仅精确</option></select>
+            <select class="fin" style="width:120px"><option>全部库</option><option>章节库</option><option>表格库</option><option>资质库</option></select>
+            <select class="fin" style="width:120px"><option>无人机反制</option><option>电子对抗</option></select>
+            <button class="btn primary sm" id="btnSearch">检索</button>
+            <span style="margin-left:auto;font-size:11px;color:var(--muted)">命中 8 段 · 平均相似度 0.83</span>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 300px;align-items:start;margin-top:10px">
+            <div>
+              <div class="h2">引用结果 <span class="sub">点击引用加入骨架节点</span></div>
+              <div class="chatlist">
+                <div class="res">
+                  <div class="rt">干扰分系统采用宽带噪声 + 扫频复合干扰，频段覆盖 <span class="hl">400MHz–6GHz</span>，分 6 个子频段独立控制，干扰功率密度 ≥ 30dBm/MHz……</div>
+                  <div class="rm"><span>2024-JD-0128 · 技术方案 §3.3</span><span>P28</span><span>相似度 <b>0.91</b></span><span>章节库</span><span class="tag ok">已引用</span><button class="btn ghost sm">引用</button></div>
+                </div>
+                <div class="res">
+                  <div class="rt">频段覆盖验证采用第三方检测报告（编号 JC-2024-0912），实测 <span class="hl">398MHz–6.1GHz</span> 内驻波比 ≤ 2.0……</div>
+                  <div class="rm"><span>2024-JD-0128 · 技术方案 §3.3.2</span><span>P29</span><span>相似度 <b>0.88</b></span><span>章节库</span><span class="tag">未引用</span><button class="btn ghost sm">引用</button></div>
+                </div>
+                <div class="res">
+                  <div class="rt">关键技术参数响应表：干扰频段 要求 400MHz–6GHz / 响应 400MHz–6GHz / 依据 P29 检测报告……</div>
+                  <div class="rm"><span>2024-JD-0128 · 表格库</span><span>P31</span><span>相似度 <b>0.86</b></span><span>表格库</span><span class="tag ok">已引用</span><button class="btn ghost sm">引用</button></div>
+                </div>
+                <div class="res">
+                  <div class="rt">同类项目业绩：某部固定站反制系统（2023-06 交付），合同金额 2,180 万元，含频段检测报告……</div>
+                  <div class="rm"><span>业绩材料 · 合同 2023-JD-0455</span><span>—</span><span>相似度 <b>0.74</b></span><span>资质库</span><span class="tag">未引用</span><button class="btn ghost sm">引用</button></div>
+                </div>
+                <div class="res">
+                  <div class="rt">电子对抗训练系统空情想定库说明（2022 年，已隔离）：频段覆盖 1GHz–18GHz，与本次要求不匹配……</div>
+                  <div class="rm"><span>2022-JD-0455</span><span>P44</span><span>相似度 <b>0.61</b></span><span>章节库</span><span class="tag warn">已隔离</span><span class="tag bad">不建议引用</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">硬性条款命中检查 <span class="tag">25 条</span></div>
+                <div class="judge"><span>命中</span><span style="margin-left:auto"><span class="tag ok">24 条</span></span></div>
+                <div class="judge"><span>漏检</span><span style="margin-left:auto"><span class="tag bad">1 条</span></span></div>
+                <div class="judge"><span>待人工复核</span><span style="margin-left:auto"><span class="tag warn">1 条</span></span></div>
+                <div style="margin-top:8px" class="quote" style="font-size:11px">漏检：P12 §3.2「具备武器装备科研生产许可证（一类）」——原文为图片页，OCR 置信度 0.62，需人工确认。</div>
+              </div>
+              <div class="side-panel">
+                <div class="hd">引用统计</div>
+                <div class="judge"><span>本次引用段落</span><span style="margin-left:auto">6</span></div>
+                <div class="judge"><span>可追溯到原文</span><span style="margin-left:auto"><span class="tag ok">6</span></span></div>
+                <div class="judge"><span>引用命中率</span><span style="margin-left:auto">91%</span></div>
+                <div style="margin-top:8px;font-size:10.5px;color:var(--faint);line-height:1.7">引用以「来源标书 + 页码 + 章节」三元组落库，可在骨架节点与建议书中回链。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6 投标建议书 ================= -->
+        <section class="screen" id="s-proposal" data-title="投标建议书">
+          <div class="toolbar">
+            <span style="font-size:12px;font-weight:700">低空慢速小目标探测与反制系统 · 投标建议书</span>
+            <span class="tag b">草稿</span>
+            <span class="tag">基于 25 条硬性条款 + 12 项评分办法生成</span>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn ghost sm">导出 Word</button>
+              <button class="btn primary sm" data-goto="s-outline">生成骨架大纲</button>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 320px;align-items:start;margin-top:10px">
+            <div class="doc">
+              <h3>一、项目理解与需求分析</h3>
+              <p>本项目针对低空慢速小目标（0.01㎡ 级）的探测与反制需求，要求系统具备 3km 以上探测距离、400MHz–6GHz 干扰覆盖及 90 日内交付能力。招标文件技术分占比 45%（技术方案 25 分 + 关键技术指标 20 分），属技术导向型项目。<span style="color:var(--brand)">[1]</span></p>
+              <h3>二、响应总体策略</h3>
+              <p>以「探测 + 反制一体化」为主线：固定站负责区域覆盖，便携设备负责机动补盲；技术标以机场实景数据与第三方检测报告为支撑，商务标以分项报价结构与交付排产说明回应工期要求。<span style="color:var(--brand)">[2][3]</span></p>
+              <h3>三、技术路线</h3>
+              <p>探测分系统采用雷达 + 光电复合体制，雷达负责远距预警、光电负责目标确认；干扰分系统采用宽带噪声 + 扫频复合干扰，6 个子频段独立控制，干扰功率密度 ≥ 30dBm/MHz。<span style="color:var(--brand)">[4]</span></p>
+              <h3>四、风险与缺口</h3>
+              <ul>
+                <li>武器装备科研生产许可证（一类）扫描件缺失，需在投标前补齐；</li>
+                <li>同类项目业绩仅 1 个满足 3 年内要求，建议以 2023 年固定站项目 + 2024 年机场项目合并说明；</li>
+                <li>90 日交付需产能与排产承诺函支撑。</li>
+              </ul>
+              <h3>五、报价与商务建议</h3>
+              <p>建议按「设备 + 实施 + 质保」三段口径报价，总价控制在 2,860 万元以内；质保期 3 年，备件按 5% 备品率配置。</p>
+            </div>
+
+            <div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">缺口与风险 <span class="tag bad">3</span></div>
+                <div class="judge"><span>许可证扫描件缺失</span><span style="margin-left:auto"><span class="tag bad">高</span></span></div>
+                <div class="judge"><span>业绩数量不足</span><span style="margin-left:auto"><span class="tag warn">中</span></span></div>
+                <div class="judge"><span>交付周期紧张</span><span style="margin-left:auto"><span class="tag warn">中</span></span></div>
+                <div style="margin-top:8px"><button class="btn ghost sm" data-goto="s-form">返回补充资料</button></div>
+              </div>
+              <div class="side-panel">
+                <div class="hd">引用来源</div>
+                <div style="font-size:10.5px;color:var(--ink2);line-height:2">
+                  [1] 招标文件 P28 §5.1 · 技术指标要求<br>
+                  [2] 2024-JD-0128 · 技术方案 §1.2<br>
+                  [3] 2024-JD-0217 · 商务方案 §2.1<br>
+                  [4] 2024-JD-0128 · 技术方案 §3.3
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 7 标书骨架大纲 ================= -->
+        <section class="screen" id="s-outline" data-title="标书骨架大纲">
+          <div class="toolbar">
+            <span style="font-size:12px;font-weight:700">固定站式无人机反制设备采购 · 骨架大纲</span>
+            <span class="tag acc">第 2 轮确认</span>
+            <span class="tag">节点 42</span>
+            <span class="tag">已确认 <b id="ocOk">34</b></span>
+            <span class="tag">待确认 <b id="ocWait">8</b></span>
+            <span class="tag">引用 61 段</span>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn ghost sm" id="btnConfirmAll">批量确认待确认</button>
+              <button class="btn primary sm" id="btnFill">提交人工填充</button>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:420px 1fr;align-items:start;margin-top:10px">
+            <div class="card tree" id="outlineTree"></div>
+
+            <div>
+              <div class="node">
+                <div class="nt"><span>3.2 探测分系统技术方案</span><span class="tag ok">已确认</span></div>
+                <div class="meta">技术标 · 引用 4 段 · 来源：2024-JD-0128 技术方案 §3.1–3.2 · 最近修改：09-03 14:20</div>
+                <div class="quote">"探测分系统采用雷达 + 光电复合体制，雷达负责 3km 内目标预警，光电负责目标确认与跟踪；在机场净空区实测中，对 0.01㎡ 目标的平均探测距离为 3.42km。"<span class="src">— 2024-JD-0128 · 技术方案 §3.1，P22</span></div>
+                <div class="quote">"雷达工作频段 X 波段，扫描周期 ≤ 2s；光电采用可见光 + 红外双模，识别距离 ≥ 1.5km。"<span class="src">— 2024-JD-0128 · 技术方案 §3.2，P24</span></div>
+                <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm">查看全部引用</button><button class="btn ghost sm">退回修改</button></div>
+              </div>
+
+              <div class="node">
+                <div class="nt"><span>3.3 干扰分系统技术方案</span><span class="tag warn">待确认</span></div>
+                <div class="meta">技术标 · 引用 3 段 · 来源：2024-JD-0128 技术方案 §3.3 · 生成于 09-04 09:10</div>
+                <div class="quote">"干扰分系统采用宽带噪声 + 扫频复合干扰，频段覆盖 400MHz–6GHz，分 6 个子频段独立控制，干扰功率密度 ≥ 30dBm/MHz。"<span class="src">— 2024-JD-0128 · 技术方案 §3.3，P28</span></div>
+                <div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary sm" data-confirm="3.3">确认该节点</button><button class="btn ghost sm">退回修改</button></div>
+              </div>
+
+              <div class="node">
+                <div class="nt"><span>4.1 项目交付计划</span><span class="tag warn">待确认</span></div>
+                <div class="meta">商务标 · 引用 2 段 · 来源：2024-JD-0217 商务方案 §2.1 · 生成于 09-04 09:11</div>
+                <div class="quote">"合同签订后 90 日内完成全部 6 套设备交付与部署；首批 2 套于 45 日内到场。"<span class="src">— 2024-JD-0217 · 商务方案 §2.1，P16</span></div>
+                <div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary sm" data-confirm="4.1">确认该节点</button><button class="btn ghost sm">退回修改</button></div>
+              </div>
+
+              <div class="node">
+                <div class="nt"><span>5.2 武器装备科研生产许可证</span><span class="tag bad">缺附件</span></div>
+                <div class="meta">资质附件 · 引用 1 段 · 证书编号 WQ-2021-0731 · 有效期至 2026-06-30</div>
+                <div class="quote">"投标人须提供武器装备科研生产许可证（一类）扫描件。"<span class="src">— 招标文件 P12 §3.2</span></div>
+                <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm">上传附件</button><button class="btn ghost sm">标记缺失</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 8 评测看板 ================= -->
+        <section class="screen" id="s-eval" data-title="评测看板">
+          <div class="grid c4">
+            <div class="kpi"><div class="l">目录结构召回率</div><div class="v">94<small>%</small></div></div>
+            <div class="kpi"><div class="l">硬性条款召回率</div><div class="v">96<small>%（命中 24/25）</small></div></div>
+            <div class="kpi"><div class="l">引用命中率</div><div class="v">91<small>%</small></div></div>
+            <div class="kpi"><div class="l">骨架可用率 / 确认轮次</div><div class="v">82<small>% · 2 轮</small></div></div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 340px;align-items:start;margin-top:12px">
+            <div>
+              <div class="h2">版本对比 <span class="sub">固定评测集 · 5 份脱敏历史标书</span></div>
+              <table class="tb">
+                <tr><th>指标</th><th>v1.0（Qwen2.5-72B 基线）</th><th>v1.1（BGE-M3 混合检索）</th><th>v1.2（当前）</th></tr>
+                <tr><td>目录结构召回率</td><td>87%</td><td>92%</td><td><b>94%</b></td></tr>
+                <tr><td>硬性条款召回率</td><td>88%</td><td>94%</td><td><b>96%</b></td></tr>
+                <tr><td>引用命中率</td><td>79%</td><td>88%</td><td><b>91%</b></td></tr>
+                <tr><td>骨架可用率</td><td>71%</td><td>78%</td><td><b>82%</b></td></tr>
+                <tr><td>平均确认轮次</td><td>2.6</td><td>2.1</td><td><b>2.0</b></td></tr>
+                <tr><td>格式合规率</td><td>90%</td><td>95%</td><td><b>97%</b></td></tr>
+              </table>
+
+              <div class="h2" style="margin-top:14px">bad case 归因 <span class="sub">本版本共 9 条</span></div>
+              <div class="card">
+                <div class="bar-row"><span class="nm">解析</span><div class="bar amber"><i style="width:22%"></i></div><span class="pct">2</span></div>
+                <div class="bar-row"><span class="nm">切片</span><div class="bar amber"><i style="width:11%"></i></div><span class="pct">1</span></div>
+                <div class="bar-row"><span class="nm">召回</span><div class="bar"><i style="width:44%"></i></div><span class="pct">4</span></div>
+                <div class="bar-row"><span class="nm">生成</span><div class="bar amber"><i style="width:22%"></i></div><span class="pct">2</span></div>
+                <div class="bar-row"><span class="nm">格式</span><div class="bar amber"><i style="width:0%"></i></div><span class="pct">0</span></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-panel" style="margin-bottom:10px">
+                <div class="hd">评测集构成 <span class="tag">5 份标书</span></div>
+                <div class="judge"><span>脱敏历史目录</span><span style="margin-left:auto">142 节点</span></div>
+                <div class="judge"><span>硬性资质条款</span><span style="margin-left:auto">25 条</span></div>
+                <div class="judge"><span>技术参数表</span><span style="margin-left:auto">26 项</span></div>
+                <div class="judge"><span>报价结构</span><span style="margin-left:auto">18 行</span></div>
+                <div class="judge"><span>历史 bad case</span><span style="margin-left:auto">9 条</span></div>
+              </div>
+              <div class="side-panel">
+                <div class="hd">bad case 明细</div>
+                <div style="font-size:10.5px;color:var(--ink2);line-height:2">
+                  BC-017 · 召回 · 图片页许可证 OCR 置信度 0.62<br>
+                  BC-019 · 召回 · 「合同金额不低于」条款被切片截断<br>
+                  BC-022 · 生成 · 技术方案未引用检测报告页码<br>
+                  BC-025 · 解析 · 表格跨页合并丢列<br>
+                  BC-028 · 生成 · 交付周期承诺超出产能
+                </div>
+                <div style="margin-top:8px"><button class="btn ghost sm">查看全部 9 条</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+<script>
+(function () {
+  'use strict';
+
+  var NAV = [
+    ['s-work', '项目工作台', '▦'],
+    ['s-policy', '政策解读', '◷'],
+    ['s-form', '投标信息录入', '✎'],
+    ['s-kb', '知识库分层', '▤'],
+    ['s-retrieval', '检索与引用', '◎'],
+    ['s-proposal', '投标建议书', '▥'],
+    ['s-outline', '骨架大纲', '☑'],
+    ['s-eval', '评测看板', '◫']
+  ];
+
+  var state = { screen: 's-work' };
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+  function $(id) { return document.getElementById(id); }
+
+  function renderNav() {
+    var html = '';
+    for (var i = 0; i < NAV.length; i++) {
+      var it = NAV[i];
+      html += '<div class="snav' + (it[0] === state.screen ? ' active' : '') + '" data-screen="' + it[0] + '"><span class="ic">' + it[2] + '</span>' + it[1] + '</div>';
+    }
+    $('navList').innerHTML = html;
+    var items = document.querySelectorAll('.snav');
+    for (var j = 0; j < items.length; j++) {
+      items[j].addEventListener('click', function (e) { showScreen(e.currentTarget.getAttribute('data-screen')); });
+    }
+  }
+
+  function showScreen(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    state.screen = id;
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+    el.classList.add('active');
+    renderNav();
+    $('crumb').innerHTML = '投标流程 <b style="color:#c3ceda">/</b> <b>' + (el.getAttribute('data-title') || '') + '</b>';
+    $('stage').scrollTop = 0;
+  }
+
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest ? e.target.closest('[data-goto]') : null;
+    if (g) { showScreen(g.getAttribute('data-goto')); }
+  });
+
+  /* 租户切换 */
+  var tabs = document.querySelectorAll('#tenantTabs button');
+  for (var t = 0; t < tabs.length; t++) {
+    tabs[t].addEventListener('click', function (e) {
+      var btns = document.querySelectorAll('#tenantTabs button');
+      for (var k = 0; k < btns.length; k++) btns[k].classList.remove('active');
+      e.currentTarget.classList.add('active');
+      toast('已切换业务线：' + e.currentTarget.getAttribute('data-tenant'));
+    });
+  }
+
+  /* 知识库分层切换 */
+  var kbBtns = document.querySelectorAll('#kbSeg button');
+  var kbCounts = { catalog: '4 个目录模板', chapter: '4 个章节片段', table: '3 个结构化表格', qual: '5 项资质' };
+  for (var b = 0; b < kbBtns.length; b++) {
+    kbBtns[b].addEventListener('click', function (e) {
+      var key = e.currentTarget.getAttribute('data-kb');
+      var all = document.querySelectorAll('#kbSeg button');
+      for (var k = 0; k < all.length; k++) all[k].classList.toggle('on', all[k] === e.currentTarget);
+      var panels = document.querySelectorAll('[data-kbpanel]');
+      for (var p = 0; p < panels.length; p++) panels[p].style.display = panels[p].getAttribute('data-kbpanel') === key ? '' : 'none';
+      $('kbCount').textContent = kbCounts[key] || '';
+    });
+  }
+  var c0 = document.getElementById('kbCount');
+  if (c0) c0.textContent = kbCounts.catalog;
+
+  /* 骨架目录树 */
+  var TREE = [
+    ['1 投标响应总述', 'ok', 3],
+    ['2 项目理解与需求分析', 'ok', 4],
+    ['3 技术方案', 'ok', 12, [
+      ['3.1 系统总体架构', 'ok', 2],
+      ['3.2 探测分系统技术方案', 'ok', 4],
+      ['3.3 干扰分系统技术方案', 'wait', 3],
+      ['3.4 指挥控制软件', 'wait', 2]
+    ]],
+    ['4 商务方案', 'ok', 8, [
+      ['4.1 项目交付计划', 'wait', 2],
+      ['4.2 售后服务方案', 'ok', 2],
+      ['4.3 培训方案', 'wait', 1]
+    ]],
+    ['5 资格与业绩', 'ok', 9, [
+      ['5.1 资质证书', 'ok', 4],
+      ['5.2 武器装备科研生产许可证', 'bad', 1],
+      ['5.3 同类项目业绩', 'wait', 3]
+    ]],
+    ['6 报价与分项表', 'ok', 4]
+  ];
+  var ST_TAG = { ok: '<span class="tag ok">已确认</span>', wait: '<span class="tag warn">待确认</span>', bad: '<span class="tag bad">缺附件</span>' };
+
+  function renderTree() {
+    var html = '';
+    for (var i = 0; i < TREE.length; i++) {
+      var n = TREE[i];
+      var hasKids = n[3] && n[3].length;
+      html += '<div class="tnode ' + (hasKids ? 'open' : '') + '" data-node="n' + i + '"><span class="ar">' + (hasKids ? '▶' : '&nbsp;&nbsp;') + '</span><span class="nm">' + n[0] + '</span>' + ST_TAG[n[1]] + '<span style="font-size:10px;color:#9aa7b6;margin-left:4px">' + n[2] + ' 段</span></div>';
+      if (hasKids) {
+        html += '<div class="tkids open" data-kids="n' + i + '">';
+        for (var j = 0; j < n[3].length; j++) {
+          var c = n[3][j];
+          html += '<div class="tnode" data-leaf="' + c[0] + '"><span class="ar">&nbsp;&nbsp;</span><span class="nm" style="font-size:11.5px">' + c[0] + '</span>' + ST_TAG[c[1]] + '<span style="font-size:10px;color:#9aa7b6;margin-left:4px">' + c[2] + ' 段</span></div>';
+        }
+        html += '</div>';
+      }
+    }
+    $('outlineTree').innerHTML = html;
+
+    var nodes = document.querySelectorAll('#outlineTree .tnode[data-node]');
+    for (var a = 0; a < nodes.length; a++) {
+      nodes[a].addEventListener('click', function (e) {
+        var el = e.currentTarget;
+        var kids = document.querySelector('#outlineTree .tkids[data-kids="' + el.getAttribute('data-node') + '"]');
+        if (!kids) return;
+        el.classList.toggle('open');
+        kids.classList.toggle('open');
+      });
+    }
+  }
+
+  function refreshCounters() {
+    var ok = 0, wait = 0;
+    for (var i = 0; i < TREE.length; i++) {
+      var n = TREE[i];
+      if (n[1] === 'ok') ok++; else if (n[1] === 'wait') wait++;
+      if (n[3]) {
+        for (var j = 0; j < n[3].length; j++) {
+          if (n[3][j][1] === 'ok') ok++; else if (n[3][j][1] === 'wait') wait++;
+        }
+      }
+    }
+    $('ocOk').textContent = ok;
+    $('ocWait').textContent = wait;
+  }
+
+  /* 节点确认 */
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('[data-confirm]') : null;
+    if (!c) return;
+    var key = c.getAttribute('data-confirm');
+    c.disabled = true;
+    c.textContent = '已确认';
+    toast('节点 ' + key + ' 已确认，确认轮次 +1');
+    for (var i = 0; i < TREE.length; i++) {
+      if (TREE[i][3]) {
+        for (var j = 0; j < TREE[i][3].length; j++) {
+          if (TREE[i][3][j][0].indexOf(key + ' ') === 0) TREE[i][3][j][1] = 'ok';
+        }
+      }
+    }
+    renderTree();
+    refreshCounters();
+  });
+
+  var btnAll = document.getElementById('btnConfirmAll');
+  if (btnAll) {
+    btnAll.addEventListener('click', function () {
+      for (var i = 0; i < TREE.length; i++) {
+        if (TREE[i][1] === 'wait') TREE[i][1] = 'ok';
+        if (TREE[i][3]) {
+          for (var j = 0; j < TREE[i][3].length; j++) if (TREE[i][3][j][1] === 'wait') TREE[i][3][j][1] = 'ok';
+        }
+      }
+      renderTree();
+      refreshCounters();
+      toast('已批量确认全部待确认节点');
+    });
+  }
+  var btnFill = document.getElementById('btnFill');
+  if (btnFill) {
+    btnFill.addEventListener('click', function () {
+      toast('骨架已提交人工填充，进入 5.2 缺附件处理');
+    });
+  }
+  var btnSearch = document.getElementById('btnSearch');
+  if (btnSearch) {
+    btnSearch.addEventListener('click', function () {
+      toast('检索完成：命中 8 段，1 条硬性条款待人工复核');
+    });
+  }
+
+  /* 启动 */
+  renderTree();
+  refreshCounters();
+  showScreen('s-work');
+})();
+</script>
+</body>
+</html>
