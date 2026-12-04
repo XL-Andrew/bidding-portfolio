@@ -136,10 +136,6 @@ label.fl{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
 <div class="shell">
   <div class="topbar">
     <div class="brand"><span class="mark">标</span>投标智能体 · 内网部署</div>
-    <div class="tenant" id="tenantTabs">
-      <button class="active" data-tenant="无人机反制">无人机反制</button>
-      <button data-tenant="电子对抗">电子对抗</button>
-    </div>
     <div class="top-right">
       <span class="tag-net">内网 · 数据不出域</span>
       <span>售前 · 张工</span>
@@ -154,19 +150,7 @@ label.fl{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
     <main class="main">
       <div class="crumb" id="crumb"></div>
       <div class="stage" id="stage">
-<!--SCREENS-->
-      </div>
-    </main>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-<script>
-/* app */
-</script>
-</body>
-</html>
-        <!-- ================= 1 项目工作台 ================= -->
-        <section class="screen" id="s-work" data-title="项目工作台">
+<section class="screen" id="s-work" data-title="项目工作台">
           <div class="grid c4">
             <div class="kpi"><div class="l">进行中项目</div><div class="v">3</div></div>
             <div class="kpi"><div class="l">待确认骨架</div><div class="v">2</div></div>
@@ -604,6 +588,11 @@ label.fl{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
             </div>
           </div>
         </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
 <script>
 (function () {
@@ -661,17 +650,6 @@ label.fl{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
     var g = e.target.closest ? e.target.closest('[data-goto]') : null;
     if (g) { showScreen(g.getAttribute('data-goto')); }
   });
-
-  /* 租户切换 */
-  var tabs = document.querySelectorAll('#tenantTabs button');
-  for (var t = 0; t < tabs.length; t++) {
-    tabs[t].addEventListener('click', function (e) {
-      var btns = document.querySelectorAll('#tenantTabs button');
-      for (var k = 0; k < btns.length; k++) btns[k].classList.remove('active');
-      e.currentTarget.classList.add('active');
-      toast('已切换业务线：' + e.currentTarget.getAttribute('data-tenant'));
-    });
-  }
 
   /* 知识库分层切换 */
   var kbBtns = document.querySelectorAll('#kbSeg button');
