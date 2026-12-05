@@ -155,6 +155,7 @@ label.fl{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
 .outline-row{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;font-size:12px}
 .outline-row:hover{background:#f2f7fc}
 .outline-row.lv2{padding-left:22px}
+.outline-row.lv3{padding-left:38px;font-size:11.5px;color:#4a5a6b}
 .outline-row .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabbar{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;flex-wrap:wrap}
 .tabbar button{padding:7px 12px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -256,18 +257,56 @@ function seed() {
         ],
         outline: [
           { id: 'o1', lv: 1, t: '1 投标响应总述', st: 'ok' },
+          { id: 'n1', lv: 2, t: '1.1 投标函与投标承诺', st: 'ok' },
+          { id: 'n2', lv: 2, t: '1.2 投标文件编制说明', st: 'ok' },
           { id: 'o2', lv: 1, t: '2 项目理解与需求分析', st: 'ok' },
-          { id: 'o3', lv: 1, t: '3 技术方案', st: 'ok' },
+          { id: 'n3', lv: 2, t: '2.1 建设背景与业务痛点', st: 'ok' },
+          { id: 'n4', lv: 2, t: '2.2 招标需求逐条理解', st: 'ok' },
+          { id: 'n5', lv: 2, t: '2.3 技术难点与应对思路', st: 'ok' },
+          { id: 'o3', lv: 1, t: '3 总体技术方案', st: 'ok' },
           { id: 'o4', lv: 2, t: '3.1 系统总体架构', st: 'ok' },
+          { id: 'n19', lv: 3, t: '3.1.1 系统组成与部署拓扑', st: 'ok' },
+          { id: 'n20', lv: 3, t: '3.1.2 与既有系统的关系', st: 'wait' },
           { id: 'o5', lv: 2, t: '3.2 探测分系统技术方案', st: 'ok' },
+          { id: 'n21', lv: 3, t: '3.2.1 雷达探测单元', st: 'ok' },
+          { id: 'n22', lv: 3, t: '3.2.2 光电识别与复核', st: 'ok' },
+          { id: 'n23', lv: 3, t: '3.2.3 多源数据融合', st: 'ok' },
+          { id: 'n24', lv: 3, t: '3.2.4 探测性能验证方法', st: 'wait' },
           { id: 'o6', lv: 2, t: '3.3 干扰分系统技术方案', st: 'wait' },
+          { id: 'n25', lv: 3, t: '3.3.1 频段覆盖与功率分配', st: 'ok' },
+          { id: 'n26', lv: 3, t: '3.3.2 干扰策略与子频段控制', st: 'wait' },
+          { id: 'n27', lv: 3, t: '3.3.3 反制效果评估', st: 'wait' },
           { id: 'o7', lv: 2, t: '3.4 指挥控制软件', st: 'wait' },
+          { id: 'n28', lv: 3, t: '3.4.1 软件架构与部署方式', st: 'ok' },
+          { id: 'n29', lv: 3, t: '3.4.2 告警与处置流程', st: 'wait' },
+          { id: 'n30', lv: 3, t: '3.4.3 数据存储与回溯', st: 'wait' },
+          { id: 'n31', lv: 3, t: '3.4.4 权限分级与操作审计', st: 'ok' },
+          { id: 'n6', lv: 2, t: '3.5 系统集成与联调', st: 'wait' },
+          { id: 'n32', lv: 3, t: '3.5.1 固定站集成方案', st: 'wait' },
+          { id: 'n33', lv: 3, t: '3.5.2 便携设备机动配置', st: 'wait' },
+          { id: 'n34', lv: 3, t: '3.5.3 联调测试大纲', st: 'wait' },
+          { id: 'n7', lv: 2, t: '3.6 设计原则与技术标准', st: 'ok' },
+          { id: 'n8', lv: 2, t: '3.7 系统接口与信息交互', st: 'wait' },
           { id: 'o8', lv: 1, t: '4 商务方案', st: 'ok' },
           { id: 'o9', lv: 2, t: '4.1 项目交付计划', st: 'wait' },
+          { id: 'n35', lv: 3, t: '4.1.1 90 日进度计划', st: 'wait' },
+          { id: 'n36', lv: 3, t: '4.1.2 到货、安装与初验', st: 'wait' },
           { id: 'o10', lv: 2, t: '4.2 售后服务方案', st: 'ok' },
+          { id: 'n37', lv: 3, t: '4.2.1 响应时效与备件率', st: 'ok' },
+          { id: 'n38', lv: 3, t: '4.2.2 巡检与延保方案', st: 'wait' },
+          { id: 'n9', lv: 2, t: '4.3 培训方案', st: 'wait' },
+          { id: 'n10', lv: 2, t: '4.4 验收方案', st: 'wait' },
           { id: 'o11', lv: 1, t: '5 资格与业绩', st: 'ok' },
+          { id: 'n11', lv: 2, t: '5.1 资质证书清单', st: 'ok' },
           { id: 'o12', lv: 2, t: '5.2 武器装备科研生产许可证', st: 'miss' },
-          { id: 'o13', lv: 1, t: '6 报价与分项表', st: 'ok' }
+          { id: 'n12', lv: 2, t: '5.3 同类项目业绩', st: 'ok' },
+          { id: 'n13', lv: 2, t: '5.4 项目团队与分工', st: 'ok' },
+          { id: 'o13', lv: 1, t: '6 报价与分项表', st: 'ok' },
+          { id: 'n14', lv: 2, t: '6.1 分项报价说明', st: 'wait' },
+          { id: 'n15', lv: 2, t: '6.2 价格构成与优惠条件', st: 'wait' },
+          { id: 'n16', lv: 1, t: '7 风险与应对', st: 'ok' },
+          { id: 'n17', lv: 2, t: '7.1 交付周期风险', st: 'ok' },
+          { id: 'n18', lv: 2, t: '7.2 合规与保密风险', st: 'ok' }
         ],
         refs: [
           { id: 'rf1', node: 'o5', src: '2024-JD-0128 · 技术方案 §3.1', page: 'P22', quote: '探测分系统采用雷达 + 光电复合体制，对 0.01㎡ 目标平均探测距离 3.42km。' },
@@ -537,7 +576,7 @@ function renderOutline() {
   h += '<div class="card">';
   for (var i = 0; i < p.outline.length; i++) {
     var n = p.outline[i];
-    h += '<div class="outline-row' + (n.lv === 2 ? ' lv2' : '') + '"><span class="tt">' + esc(n.t) + '</span>' + nodeTag(n.st) +
+    h += '<div class="outline-row' + (n.lv === 2 ? ' lv2' : n.lv === 3 ? ' lv3' : '') + '"><span class="tt">' + esc(n.t) + '</span>' + nodeTag(n.st) +
       '<span class="node-acts"><button class="btn ghost" data-act="node-up" data-arg="' + n.id + '">↑</button>' +
       '<button class="btn ghost" data-act="node-down" data-arg="' + n.id + '">↓</button>' +
       '<button class="btn ghost" data-act="node-rename" data-arg="' + n.id + '">改</button>' +
