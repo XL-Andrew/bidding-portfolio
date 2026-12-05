@@ -212,7 +212,6 @@ var NAV = [
   { k: 'outline', n: '骨架大纲', i: '☑' },
   { k: 'filling', n: '填充与版本', i: '▤' },
   { k: 'kb', n: '知识库', i: '◫' },
-  { k: 'eval', n: '评测看板', i: '◎' }
 ];
 
 function uid(p) { return (p || 'id') + '_' + Math.random().toString(36).slice(2, 8); }
@@ -389,7 +388,7 @@ function navHtml() {
   var h = '';
   for (var i = 0; i < NAV.length; i++) {
     var it = NAV[i];
-    var dis = (!cur() && it.k !== 'projects' && it.k !== 'kb' && it.k !== 'eval');
+    var dis = (!cur() && it.k !== 'projects' && it.k !== 'kb');
     h += '<div class="snav' + (S.view === it.k ? ' active' : '') + (dis ? ' dim' : '') + '" data-act="nav" data-arg="' + it.k + '"><span class="ic">' + it.i + '</span>' + it.n + '</div>';
   }
   return h;
@@ -657,35 +656,6 @@ function renderKb() {
 }
 
 /* ---------- 评测 ---------- */
-function renderEval() {
-  return '<div class="grid c4">' +
-    '<div class="kpi"><div class="l">目录结构召回率</div><div class="v">94<small>%</small></div></div>' +
-    '<div class="kpi"><div class="l">硬性条款召回率</div><div class="v">96<small>%（24/25）</small></div></div>' +
-    '<div class="kpi"><div class="l">引用命中率</div><div class="v">91<small>%</small></div></div>' +
-    '<div class="kpi"><div class="l">骨架可用率 / 确认轮次</div><div class="v">82<small>% · 2 轮</small></div></div></div>' +
-    '<div class="grid" style="grid-template-columns:1fr 320px;align-items:start;margin-top:12px">' +
-    '<div><div class="h2">版本对比 <span class="sub">固定评测集 · 5 份脱敏历史标书</span></div>' +
-    '<table class="tb"><tr><th>指标</th><th>v1.0 基线</th><th>v1.1 混合检索</th><th>v1.2 当前</th></tr>' +
-    '<tr><td>目录结构召回率</td><td>87%</td><td>92%</td><td><b>94%</b></td></tr>' +
-    '<tr><td>硬性条款召回率</td><td>88%</td><td>94%</td><td><b>96%</b></td></tr>' +
-    '<tr><td>引用命中率</td><td>79%</td><td>88%</td><td><b>91%</b></td></tr>' +
-    '<tr><td>骨架可用率</td><td>71%</td><td>78%</td><td><b>82%</b></td></tr>' +
-    '<tr><td>平均确认轮次</td><td>2.6</td><td>2.1</td><td><b>2.0</b></td></tr></table>' +
-    '<div class="h2" style="margin-top:14px">bad case 归因 <span class="sub">9 条</span></div>' +
-    '<div class="card"><div class="bar-row"><span class="nm">解析</span><div class="bar amber"><i style="width:22%"></i></div><span class="pct">2</span></div>' +
-    '<div class="bar-row"><span class="nm">切片</span><div class="bar amber"><i style="width:11%"></i></div><span class="pct">1</span></div>' +
-    '<div class="bar-row"><span class="nm">召回</span><div class="bar"><i style="width:44%"></i></div><span class="pct">4</span></div>' +
-    '<div class="bar-row"><span class="nm">生成</span><div class="bar amber"><i style="width:22%"></i></div><span class="pct">2</span></div>' +
-    '<div class="bar-row"><span class="nm">格式</span><div class="bar amber"><i style="width:0%"></i></div><span class="pct">0</span></div></div></div>' +
-    '<div><div class="side-panel"><div class="hd">评测集构成</div>' +
-    '<div class="judge"><span>脱敏历史目录</span><span style="margin-left:auto">142 节点</span></div>' +
-    '<div class="judge"><span>硬性资质条款</span><span style="margin-left:auto">25 条</span></div>' +
-    '<div class="judge"><span>技术参数表</span><span style="margin-left:auto">26 项</span></div>' +
-    '<div class="judge"><span>报价结构</span><span style="margin-left:auto">18 行</span></div>' +
-    '<div class="judge"><span>历史 bad case</span><span style="margin-left:auto">9 条</span></div></div></div></div>';
-}
-
-/* ---------- 新建向导 ---------- */
 function renderWizard() {
   var st = S.wizard.step || 1;
   var h = '<div class="stepper">';
@@ -808,7 +778,6 @@ function render() {
   else if (S.view === 'outline') h = renderOutline();
   else if (S.view === 'filling') h = renderFilling();
   else if (S.view === 'kb') h = renderKb();
-  else if (S.view === 'eval') h = renderEval();
   else if (S.view === 'wizard') h = renderWizard();
   document.getElementById('stage').innerHTML = h;
   bindStage();
@@ -878,7 +847,7 @@ document.addEventListener('click', function (e) {
   if (act === 'modal-close') { closeModal(); return; }
   if (act === 'modal-mask') { if (e.target === t) closeModal(); return; }
   if (act === 'nav') {
-    if (arg !== 'projects' && arg !== 'kb' && arg !== 'eval' && !p) { toast('请先在项目列表进入一个项目'); return; }
+    if (arg !== 'projects' && arg !== 'kb' && !p) { toast('请先在项目列表进入一个项目'); return; }
     S.view = arg; save(); render(); return;
   }
   if (act === 'new') {
